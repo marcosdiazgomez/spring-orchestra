@@ -1,0 +1,49 @@
+spring:
+  application:
+    name: api-orchestra
+  config:
+    # Lee .env en desarrollo local; las variables de entorno reales tienen prioridad
+    import: optional:file:.env[.properties]
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # "update" crea y ajusta las tablas; usar solo en desarrollo
+      ddl-auto: ${DB_DDL_AUTO:none}
+  devtools:
+    # DevTools no se incluye en el jar empaquetado
+    restart:
+      enabled: true
+      poll-interval: 1s
+      quiet-period: 400ms
+
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:false}
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:false}
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+  show-actuator: true
+  default-produces-media-type: application/json
+  # Cada endpoint declara sus propios errores
+  override-with-generic-response: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: ${HEALTH_DETAILS:never}
+      probes:
+        enabled: true
+  info:
+    java:
+      enabled: true
