@@ -34,7 +34,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 @RestController
 @RequestMapping("/api/v1/usuarios")
 @RequiredArgsConstructor
-@Tag(name = "Usuarios", description = "Alta, consulta, modificación y baja de usuarios")
+@Tag(name = "Usuarios", description = "Alta, consultas, modificación y baja usuarios")
 @ApiResponse(responseCode = "400", description = "Petición no válida",
 		content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
 				schema = @Schema(implementation = ProblemDetail.class)))

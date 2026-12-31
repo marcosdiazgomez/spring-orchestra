@@ -29,6 +29,8 @@ public class UsuariosService {
 	@Transactional
 	public UsuarioResponse crear(UsuarioRequest request) {
 		Usuarios usuario = new Usuarios();
+		// Solo al crear: la columna no es actualizable
+		usuario.setFechaNacimiento(request.fechaNacimiento());
 		aplicar(request, usuario);
 		return UsuarioResponse.from(repository.save(usuario));
 	}
@@ -53,6 +55,9 @@ public class UsuariosService {
 		usuario.setNombre(request.nombre());
 		usuario.setEdad(request.edad());
 		usuario.setEmpresa(request.empresa());
+		usuario.setDireccion(request.direccion());
+		usuario.setTelefono(request.telefono());
+		usuario.setEmail(request.email());
 	}
 
 }

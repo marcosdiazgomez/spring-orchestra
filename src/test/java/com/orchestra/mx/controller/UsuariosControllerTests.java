@@ -1,5 +1,7 @@
 package com.orchestra.mx.controller;
 
+import java.time.LocalDate;
+
 import com.orchestra.mx.entity.Usuarios;
 import com.orchestra.mx.repository.UsuariosRepository;
 import jakarta.persistence.EntityManager;
@@ -34,7 +36,8 @@ class UsuariosControllerTests {
 	private static final String URL = "/api/v1/usuarios";
 
 	private static final String VALIDO = """
-			{"nombre": "Ana", "edad": 30, "empresa": "Orchestra"}""";
+			{"nombre": "Ana", "edad": 30, "empresa": "Orchestra", "direccion": "Av. Reforma 100",
+			 "telefono": "5512345678", "email": "ana@example.com", "fechaNacimiento": "1995-04-20"}""";
 
 	@Autowired
 	MockMvc mvc;
@@ -54,6 +57,10 @@ class UsuariosControllerTests {
 			.andExpect(jsonPath("$.nombre").value("Ana"))
 			.andExpect(jsonPath("$.edad").value(30))
 			.andExpect(jsonPath("$.empresa").value("Orchestra"))
+			.andExpect(jsonPath("$.direccion").value("Av. Reforma 100"))
+			.andExpect(jsonPath("$.telefono").value("5512345678"))
+			.andExpect(jsonPath("$.email").value("ana@example.com"))
+			.andExpect(jsonPath("$.fechaNacimiento").value("1995-04-20"))
 			.andExpect(header().exists("Location"));
 		assertThat(repository.count()).isEqualTo(antes + 1);
 	}
@@ -82,10 +89,17 @@ class UsuariosControllerTests {
 		mvc.perform(put(URL + "/{id}", id).contentType(MediaType.APPLICATION_JSON).content(VALIDO))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.id").value(id))
-			.andExpect(jsonPath("$.nombre").value("Ana"));
+			.andExpect(jsonPath("$.nombre").value("Ana"))
+			.andExpect(jsonPath("$.email").value("ana@example.com"))
+			.andExpect(jsonPath("$.fechaNacimiento").value("1990-01-01"));
 		entityManager.flush();
 		entityManager.clear();
-		assertThat(repository.findById(id)).get().extracting(Usuarios::getNombre).isEqualTo("Ana");
+		Usuarios guardado = repository.findById(id).orElseThrow();
+		assertThat(guardado.getNombre()).isEqualTo("Ana");
+		assertThat(guardado.getDireccion()).isEqualTo("Av. Reforma 100");
+		assertThat(guardado.getTelefono()).isEqualTo("5512345678");
+		assertThat(guardado.getEmail()).isEqualTo("ana@example.com");
+		assertThat(guardado.getFechaNacimiento()).isEqualTo(LocalDate.of(1990, 1, 1));
 	}
 
 	@Test
@@ -113,10 +127,14 @@ class UsuariosControllerTests {
 
 	@ParameterizedTest
 	@CsvSource(delimiter = '|', quoteCharacter = '`', textBlock = """
-			{"nombre": " "}               | nombre
-			{"edad": 20}                  | nombre
-			{"nombre": "Ana", "edad": -1} | edad
-			{"nombre": "Ana", "edad": 151} | edad
+			{"nombre": " ", "email": "a@b.mx", "fechaNacimiento": "1995-04-20"}                | nombre
+			{"edad": 20, "email": "a@b.mx", "fechaNacimiento": "1995-04-20"}                   | nombre
+			{"nombre": "Ana", "edad": -1, "email": "a@b.mx", "fechaNacimiento": "1995-04-20"}  | edad
+			{"nombre": "Ana", "edad": 151, "email": "a@b.mx", "fechaNacimiento": "1995-04-20"} | edad
+			{"nombre": "Ana", "fechaNacimiento": "1995-04-20"}                                 | email
+			{"nombre": "Ana", "email": "no-es-email", "fechaNacimiento": "1995-04-20"}         | email
+			{"nombre": "Ana", "email": "a@b.mx"}                                               | fechaNacimiento
+			{"nombre": "Ana", "email": "a@b.mx", "fechaNacimiento": "2999-01-01"}              | fechaNacimiento
 			""")
 	void rechazaDatosNoValidos(String json, String campo) throws Exception {
 		mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(json))
@@ -138,6 +156,8 @@ class UsuariosControllerTests {
 	private Usuarios guardar(String nombre) {
 		Usuarios usuario = new Usuarios();
 		usuario.setNombre(nombre);
+		usuario.setEmail("prueba@example.com");
+		usuario.setFechaNacimiento(LocalDate.of(1990, 1, 1));
 		return repository.saveAndFlush(usuario);
 	}
 

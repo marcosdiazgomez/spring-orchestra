@@ -10,6 +10,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDate;
+
 @Entity
 @Table(name = "usuarios")
 @Getter
@@ -27,5 +29,15 @@ public class Usuarios {
 	private Integer edad;
 
 	private String empresa;
+
+	private String direccion;
+
+	private String telefono;
+
+	@Column(nullable = false)
+	private String email;
+
+	@Column(name = "fecha_nacimiento", updatable = false, nullable = false)
+	private LocalDate fechaNacimiento;
 
 }
